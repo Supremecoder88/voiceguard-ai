@@ -1,0 +1,17 @@
+{
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_count": 5,
+    "processor": ""
+  },
+  "iterations": 10000,
+  "calls_per_second": 57249.32,
+  "latency_ms": {
+    "p50": 0.015,
+    "p95": 0.021,
+    "p99": 0.043,
+    "mean": 0.015
+  },
+  "dataset": "5 synthetic conversations; deterministic + semantic heuristic; excludes HTTP and persistence"
+}
