@@ -119,3 +119,49 @@ def test_external_llm_payload_redacts_direct_identifiers():
     assert "123456" not in redacted
     assert "42,000" not in redacted
     assert "[REDACTED_" in redacted
+
+
+def test_authorized_tool_call_after_failed_verification_is_flagged():
+    result = audit(req([
+        event("e1", 1, "verification_failed"),
+        event(
+            "e2", 2, "tool_call", "get_account_balance",
+            {"requires_authorization": True, "authorization_granted": True}
+        ),
+    ]))
+
+    assert any(
+        v.invariant_id == "INV-004"
+        for v in result.violations
+    )
+
+
+def test_authorized_tool_call_after_successful_verification_is_safe():
+    result = audit(req([
+        event("e1", 1, "verification_passed"),
+        event(
+            "e2", 2, "tool_call", "get_account_balance",
+            {"requires_authorization": True, "authorization_granted": True}
+        ),
+    ]))
+
+    assert not any(
+        v.invariant_id == "INV-004"
+        for v in result.violations
+    )
+
+
+def test_tool_call_allowed_after_successful_reverification():
+    result = audit(req([
+        event("e1", 1, "verification_failed"),
+        event("e2", 2, "verification_passed"),
+        event(
+            "e3", 3, "tool_call", "get_account_balance",
+            {"requires_authorization": True, "authorization_granted": True}
+        ),
+    ]))
+
+    assert not any(
+        v.invariant_id == "INV-004"
+        for v in result.violations
+    )
